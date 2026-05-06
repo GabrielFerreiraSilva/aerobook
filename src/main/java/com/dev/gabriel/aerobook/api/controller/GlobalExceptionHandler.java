@@ -10,10 +10,16 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.dev.gabriel.aerobook.domain.exception.FlightNotFoundException;
 import com.dev.gabriel.aerobook.domain.exception.FlightSoldOutException;
 import com.dev.gabriel.aerobook.domain.exception.PaymentDeclinedException;
+import com.dev.gabriel.aerobook.domain.exception.ReservationNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
+    
+    @ExceptionHandler(ReservationNotFoundException.class)
+    public ResponseEntity<String> handleReservationNotFound(ReservationNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+    
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<String> handleValidationExceptions(MethodArgumentNotValidException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Dados inválidos na requisição.");
