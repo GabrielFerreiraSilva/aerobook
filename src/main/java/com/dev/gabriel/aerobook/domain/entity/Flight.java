@@ -57,6 +57,10 @@ public class Flight {
         this.availableSeats -= quantity;
     }
 
+    public boolean hasAvailableSeats(){
+        return this.availableSeats > 0;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
