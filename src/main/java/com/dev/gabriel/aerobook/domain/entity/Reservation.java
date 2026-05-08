@@ -62,6 +62,17 @@ public class Reservation {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    public void confirm() {
+        if (this.status == ReservationStatus.CANCELLED) {
+            throw new IllegalStateException("Não é possível confirmar uma reserva cancelada.");
+        }
+        this.status = ReservationStatus.CONFIRMED;
+    }
+
+    public void fail() {
+        this.status = ReservationStatus.PAYMENT_FAILED;
+    }
+
     public void cancel() {
         if (this.status == ReservationStatus.CANCELLED) {
             throw new IllegalStateException("Reserva já está cancelada.");
