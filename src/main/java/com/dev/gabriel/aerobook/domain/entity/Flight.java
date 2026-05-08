@@ -50,6 +50,14 @@ public class Flight {
     @Version
     private Long version;
 
+    public void increaseSeats(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                "A quantidade de assentos para acrescentar deve ser maior que zero.");
+        }
+        this.availableSeats += quantity;
+    }
+
     public void decreaseSeats(int quantity) {
         if (this.availableSeats < quantity) {
             throw new IllegalArgumentException("Assentos insuficientes.");
