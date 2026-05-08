@@ -1,6 +1,9 @@
 package com.dev.gabriel.aerobook.infrastructure.gateway.payment;
 
 import org.springframework.stereotype.Component;
+
+import com.dev.gabriel.aerobook.domain.port.PaymentGatewayPort;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

@@ -6,9 +6,9 @@ import org.springframework.stereotype.Service;
 import com.dev.gabriel.aerobook.api.dto.request.ReservationRequest;
 import com.dev.gabriel.aerobook.domain.entity.Reservation;
 import com.dev.gabriel.aerobook.domain.exception.PaymentDeclinedException;
+import com.dev.gabriel.aerobook.domain.port.PaymentGatewayPort;
 import com.dev.gabriel.aerobook.infrastructure.config.RabbitConfig;
-import com.dev.gabriel.aerobook.infrastructure.gateway.event.ReservationConfirmedEvent;
-import com.dev.gabriel.aerobook.infrastructure.gateway.payment.PaymentGatewayPort;
+import com.dev.gabriel.aerobook.infrastructure.messaging.event.ReservationConfirmedEvent;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
