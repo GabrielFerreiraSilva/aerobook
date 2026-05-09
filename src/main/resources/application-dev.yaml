@@ -39,3 +39,7 @@ logging:
   level:
     com.dev.gabriel.aerobook: INFO
     io.github.resilience4j: DEBUG
+
+payment:
+  gateway:
+    url: http://localhost:8081
