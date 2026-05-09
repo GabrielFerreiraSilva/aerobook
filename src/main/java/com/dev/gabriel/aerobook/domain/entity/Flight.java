@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.dev.gabriel.aerobook.domain.exception.FlightSoldOutException;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -60,7 +62,7 @@ public class Flight {
 
     public void decreaseSeats(int quantity) {
         if (this.availableSeats < quantity) {
-            throw new IllegalArgumentException("Assentos insuficientes.");
+            throw new FlightSoldOutException("Assentos insuficientes.");
         }
         this.availableSeats -= quantity;
     }
