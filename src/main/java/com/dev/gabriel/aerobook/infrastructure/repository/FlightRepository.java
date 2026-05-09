@@ -1,6 +1,6 @@
 package com.dev.gabriel.aerobook.infrastructure.repository;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -11,15 +11,32 @@ import org.springframework.data.repository.query.Param;
 
 import com.dev.gabriel.aerobook.domain.entity.Flight;
 
-public interface FlightRepository extends JpaRepository<Flight, UUID>{
+public interface FlightRepository extends JpaRepository<Flight, UUID> {
 
-    @Query("SELECT f FROM Flight f WHERE f.origin = :origin " +
-       "AND f.destination = :destination " +
-       "AND (cast(:date as localdate) IS NULL OR f.departureDate = :date)")
-    Page<Flight> findAvailableFlights(
-        @Param("origin") String origin, 
-        @Param("destination") String destination, 
-        @Param("date") LocalDate date, 
+    @Query("""
+        SELECT f
+        FROM Flight f
+        WHERE f.origin = :origin
+          AND f.destination = :destination
+    """)
+    Page<Flight> findAvailableFlightsWithoutDate(
+        @Param("origin") String origin,
+        @Param("destination") String destination,
+        Pageable pageable
+    );
+
+    @Query("""
+        SELECT f
+        FROM Flight f
+        WHERE f.origin = :origin
+          AND f.destination = :destination
+          AND f.departureDate BETWEEN :startOfDay AND :endOfDay
+    """)
+    Page<Flight> findAvailableFlightsWithDate(
+        @Param("origin") String origin,
+        @Param("destination") String destination,
+        @Param("startOfDay") LocalDateTime startOfDay,
+        @Param("endOfDay") LocalDateTime endOfDay,
         Pageable pageable
     );
 }
