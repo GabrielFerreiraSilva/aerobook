@@ -1,4 +1,4 @@
-package com.dev.gabriel.aerobook;
+package com.dev.gabriel.aerobook.infrastructure;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -26,6 +26,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.RestTemplate;
 
+import com.dev.gabriel.aerobook.config.BaseIntegrationTest;
 import com.dev.gabriel.aerobook.domain.entity.Flight;
 import com.dev.gabriel.aerobook.domain.entity.Reservation;
 import com.dev.gabriel.aerobook.domain.enums.ReservationStatus;

@@ -1,6 +1,7 @@
-package com.dev.gabriel.aerobook;
+package com.dev.gabriel.aerobook.infrastructure;
 
 import com.dev.gabriel.aerobook.api.dto.request.ReservationRequest;
+import com.dev.gabriel.aerobook.config.BaseIntegrationTest;
 import com.dev.gabriel.aerobook.domain.entity.Flight;
 import com.dev.gabriel.aerobook.domain.exception.PaymentDeclinedException;
 import com.dev.gabriel.aerobook.domain.usecase.CreateReservationUseCase;

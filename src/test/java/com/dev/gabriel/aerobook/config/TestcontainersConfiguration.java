@@ -1,4 +1,4 @@
-package com.dev.gabriel.aerobook;
+package com.dev.gabriel.aerobook.config;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -14,7 +14,7 @@ import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 
 @TestConfiguration(proxyBeanMethods = false)
 @EnableCaching
-class TestcontainersConfiguration {
+public class TestcontainersConfiguration {
 
     @Bean
     @ServiceConnection

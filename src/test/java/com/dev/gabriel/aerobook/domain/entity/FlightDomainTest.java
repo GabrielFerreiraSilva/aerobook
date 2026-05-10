@@ -1,9 +1,8 @@
-package com.dev.gabriel.aerobook;
+package com.dev.gabriel.aerobook.domain.entity;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.dev.gabriel.aerobook.domain.entity.Flight;
 import com.dev.gabriel.aerobook.domain.exception.FlightSoldOutException;
 
 import static org.assertj.core.api.Assertions.assertThat;

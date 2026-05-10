@@ -1,4 +1,4 @@
-package com.dev.gabriel.aerobook;
+package com.dev.gabriel.aerobook.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
