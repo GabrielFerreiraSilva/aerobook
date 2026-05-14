@@ -21,7 +21,7 @@ public class PaymentGatewayClient implements PaymentGatewayPort {
     private String paymentUrl;
 
     @Override
-    @Retry(name = "paymentAPI") // Ativa o Retry configurado no YAML
+    @Retry(name = "paymentAPI")
     public void processPayment(String paymentToken) {
         try {
             restTemplate.postForEntity(paymentUrl + "/api/payments", paymentToken, String.class);
