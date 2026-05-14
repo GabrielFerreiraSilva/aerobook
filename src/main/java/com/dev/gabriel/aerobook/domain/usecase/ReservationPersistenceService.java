@@ -9,7 +9,6 @@ import com.dev.gabriel.aerobook.domain.entity.Flight;
 import com.dev.gabriel.aerobook.domain.entity.Reservation;
 import com.dev.gabriel.aerobook.domain.enums.ReservationStatus;
 import com.dev.gabriel.aerobook.domain.exception.FlightNotFoundException;
-import com.dev.gabriel.aerobook.domain.exception.FlightSoldOutException;
 import com.dev.gabriel.aerobook.infrastructure.repository.FlightRepository;
 import com.dev.gabriel.aerobook.infrastructure.repository.ReservationRepository;
 
@@ -26,10 +25,6 @@ public class ReservationPersistenceService {
     public Reservation createPending(ReservationRequest request) {
         Flight flight = flightRepository.findById(request.flightId())
             .orElseThrow(() -> new FlightNotFoundException("Voo inexistente"));
-
-        if (!flight.hasAvailableSeats()) {
-            throw new FlightSoldOutException("Voo esgotado");
-        }
 
         flight.decreaseSeats(1); 
         
@@ -49,7 +44,7 @@ public class ReservationPersistenceService {
         Reservation managedRes = reservationRepository.findById(reservationId).orElseThrow();
         
         managedRes.getFlight().increaseSeats(1);
-        managedRes.fail();;
+        managedRes.fail();
     }
 
     @Transactional
