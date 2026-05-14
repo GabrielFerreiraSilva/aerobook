@@ -22,7 +22,7 @@ public class GetAvailableFlightsUseCase {
 
     @Cacheable(
         value = "flights",
-        key = "{#origin, #destination, #date, #pageable.pageNumber, #pageable.pageSize}",
+        key = "{#origin, #destination, #date, #pageable.pageNumber, #pageable.pageSize, #pageable.sort.toString()}",
         unless = "#result.isEmpty()"
     )
     public Page<Flight> findAvailableFlights(
