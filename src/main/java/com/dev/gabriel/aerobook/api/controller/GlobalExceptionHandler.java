@@ -22,19 +22,19 @@ import com.dev.gabriel.aerobook.domain.exception.FlightSoldOutException;
 import com.dev.gabriel.aerobook.domain.exception.PaymentDeclinedException;
 import com.dev.gabriel.aerobook.domain.exception.ReservationNotFoundException;
 
+import lombok.extern.slf4j.Slf4j;
+
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    @ExceptionHandler(ReservationNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleReservationNotFound(
-            ReservationNotFoundException ex) {
+    @ExceptionHandler({ReservationNotFoundException.class, FlightNotFoundException.class})
+    public ResponseEntity<ProblemDetail> handleNotFound(RuntimeException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage());
 
-        ProblemDetail pd =
-                ProblemDetail.forStatusAndDetail(
-                        HttpStatus.NOT_FOUND,
-                        ex.getMessage());
-
-        pd.setTitle("Reservation Not Found");
+        pd.setTitle("Resource Not Found");
 
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
@@ -42,36 +42,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(pd);
     }
 
-    @ExceptionHandler(FlightNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleFlightNotFound(
-            FlightNotFoundException ex) {
-
-        ProblemDetail pd =
-                ProblemDetail.forStatusAndDetail(
-                        HttpStatus.NOT_FOUND,
-                        ex.getMessage());
-
-        pd.setTitle("Flight Not Found");
-
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .body(pd);
-    }
-
-    @ExceptionHandler({
-            OptimisticLockingFailureException.class,
-            FlightSoldOutException.class
-    })
+    @ExceptionHandler({OptimisticLockingFailureException.class, FlightSoldOutException.class})
     public ResponseEntity<ProblemDetail> handleConflict(Exception ex) {
-
-        ProblemDetail pd =
-                ProblemDetail.forStatus(HttpStatus.CONFLICT);
-
+        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.CONFLICT);
         pd.setTitle("Conflict");
-
-        pd.setDetail(
-                "Os assentos esgotaram enquanto você finalizava a compra. Tente novamente.");
+        pd.setDetail("Os assentos esgotaram enquanto você finalizava a compra. Tente novamente.");
 
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
@@ -80,13 +55,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(PaymentDeclinedException.class)
-    public ResponseEntity<ProblemDetail> handlePaymentDeclined(
-            PaymentDeclinedException ex) {
-
-        ProblemDetail pd =
-                ProblemDetail.forStatusAndDetail(
-                        HttpStatus.UNPROCESSABLE_CONTENT,
-                        ex.getMessage());
+    public ResponseEntity<ProblemDetail> handlePaymentDeclined(PaymentDeclinedException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                ex.getMessage());
 
         pd.setTitle("Payment Declined");
 
@@ -103,22 +75,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode status,
             WebRequest request) {
 
-        ProblemDetail pd =
-                ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-
+        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
         pd.setTitle("Validation Error");
-
         pd.setDetail("Dados inválidos na requisição.");
 
-        Map<String, String> errors =
-                ex.getBindingResult()
-                        .getFieldErrors()
-                        .stream()
-                        .collect(Collectors.toMap(
-                                FieldError::getField,
-                                FieldError::getDefaultMessage,
-                                (a, b) -> a
-                        ));
+        Map<String, String> errors = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .collect(Collectors.toMap(
+                        FieldError::getField,
+                        FieldError::getDefaultMessage,
+                        (a, b) -> a
+                ));
 
         pd.setProperty("errors", errors);
 
@@ -130,29 +98,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
-            Exception ex,
-            Object body,
-            HttpHeaders headers,
-            HttpStatusCode statusCode,
-            WebRequest request) {
+            Exception ex, Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
 
         if (body instanceof ProblemDetail pd) {
-
             return ResponseEntity
                     .status(statusCode)
                     .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                     .body(pd);
         }
 
-        ProblemDetail pd =
-                ProblemDetail.forStatus(statusCode);
-
+        ProblemDetail pd = ProblemDetail.forStatus(statusCode);
         pd.setTitle("Internal Server Error");
-
-        pd.setDetail(
-                ex.getMessage() != null
-                        ? ex.getMessage()
-                        : "Erro interno inesperado.");
+        pd.setDetail("Erro interno inesperado. Contate o suporte.");
 
         return ResponseEntity
                 .status(statusCode)
@@ -161,21 +118,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ProblemDetail> handleGeneralException(
-            Exception ex) {
+    public ResponseEntity<ProblemDetail> handleGeneralException(Exception ex) {
+        log.error("Erro interno não tratado: ", ex); 
 
-        ex.printStackTrace();
-
-        ProblemDetail pd =
-                ProblemDetail.forStatus(
-                        HttpStatus.INTERNAL_SERVER_ERROR);
-
+        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
         pd.setTitle("Internal Server Error");
-
-        pd.setDetail(
-                ex.getMessage() != null
-                        ? ex.getMessage()
-                        : "Erro interno inesperado.");
+        
+        pd.setDetail("Um erro inesperado ocorreu. Por favor, tente novamente mais tarde.");
 
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
