@@ -27,15 +27,27 @@ public class CreateReservationUseCase {
         try {
             paymentGateway.processPayment(request.paymentToken());
         } catch (Exception e) {
-            log.error("Pagamento falhou definitivamente após retries. Compensando reserva: {}", reservation.getId());
+            log.error("Pagamento falhou definitivamente. Compensando reserva: {}", reservation.getId(), e);
             persistenceService.compensate(reservation.getId());
             throw new PaymentDeclinedException("Falha ao processar o pagamento.");
         }
 
         Reservation confirmed = persistenceService.confirm(reservation.getId());
         
-        ReservationConfirmedEvent event = new ReservationConfirmedEvent(confirmed.getCode(), confirmed.getPassengerName());
-        rabbitTemplate.convertAndSend(RabbitConfig.EXCHANGE_NAME, RabbitConfig.ROUTING_KEY, event);
+        publishConfirmationEvent(confirmed);
+        
         return confirmed;
+    }
+
+    private void publishConfirmationEvent(Reservation confirmed) {
+        try {
+            ReservationConfirmedEvent event = new ReservationConfirmedEvent(
+                confirmed.getCode(), 
+                confirmed.getPassengerName()
+            );
+            rabbitTemplate.convertAndSend(RabbitConfig.EXCHANGE_NAME, RabbitConfig.ROUTING_KEY, event);
+        } catch (Exception e) {
+            log.error("Reserva {} confirmada, mas falha ao publicar evento no RabbitMQ.", confirmed.getId(), e);
+        }
     }
 }
