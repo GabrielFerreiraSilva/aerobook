@@ -61,6 +61,9 @@ public class Flight {
     }
 
     public void decreaseSeats(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("A quantidade de assentos para remover deve ser maior que zero.");
+        }
         if (this.availableSeats < quantity) {
             throw new FlightSoldOutException("Assentos insuficientes.");
         }
